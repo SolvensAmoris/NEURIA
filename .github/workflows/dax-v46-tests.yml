@@ -1,0 +1,24 @@
+name: DAX v4.6 tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/dax-v4.6/**"
+      - ".github/workflows/dax-v46-tests.yml"
+  pull_request:
+    paths:
+      - "src/dax-v4.6/**"
+      - ".github/workflows/dax-v46-tests.yml"
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run DAX v4.6 regression suite
+        working-directory: src/dax-v4.6
+        run: python -m unittest -v
