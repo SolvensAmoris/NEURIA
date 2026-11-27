@@ -31,6 +31,8 @@ class VectorClockTests(unittest.TestCase):
         self.assertEqual(clasificar_relacion(["a", "b"], nodes), "REL_CANDIDATE")
         nodes["b"].evento.vector_clock = {"a": 2}
         self.assertEqual(clasificar_relacion(["a", "b"], nodes), "CAUSAL_ORDERED_NOT_REL")
+        nodes["b"].evento.vector_clock = {"a": 1}
+        self.assertEqual(clasificar_relacion(["a", "b"], nodes), "EQUAL_CLOCKS_NOT_REL")
 
     def test_concurrent_sensors_are_not_automatically_conflict_or_rel(self):
         nodes = {"a": DAXNode("a", event("a", vc={"a": 1})),
@@ -89,6 +91,11 @@ class ClippingTests(unittest.TestCase):
         result = auditar_convergencia(True, 10, 5)
         self.assertTrue(result["convergencia_real"])
         self.assertEqual(result["resultado"], "CONVERGENCIA REAL")
+
+    def test_empty_observation_set_is_indeterminate(self):
+        result = auditar_convergencia(True, 0, 0)
+        self.assertFalse(result["convergencia_real"])
+        self.assertEqual(result["resultado"], "INDETERMINADO SIN VALORES")
 
     def test_more_than_half_clipped_is_false_persistence(self):
         result = auditar_convergencia(True, 100, 51)
