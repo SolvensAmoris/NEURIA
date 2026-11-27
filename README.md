@@ -1,4 +1,5 @@
 # NEURÍA
+[![Test DAX v4.6](https://github.com/SolvensAmoris/NEURIA/actions/workflows/dax-v46-tests.yml/badge.svg)](https://github.com/SolvensAmoris/NEURIA/actions)
 ### El Universo como Cerebro y el Agua como Medio de Comunicación entre Dimensiones
 
 **Autor:** Luis Alberto Burciaga Miker  
