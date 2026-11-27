@@ -119,8 +119,10 @@ def clasificar_relacion(ciclo: List[str], nodes: Dict[str, DAXNode]) -> str:
         return "REL_CANDIDATE"
     if all_concurrent and not intentional:
         return "CONCURRENT_NON_INTENTIONAL"
-    if intentional:
+    if intentional and any(r in (VCRelation.BEFORE, VCRelation.AFTER) for r in relations):
         return "CAUSAL_ORDERED_NOT_REL"
+    if intentional:
+        return "EQUAL_CLOCKS_NOT_REL"
     return "CAUSAL_OR_EQUAL_NOT_REL"
 
 
@@ -196,7 +198,11 @@ def auditar_convergencia(convergencia: bool, total_valores: int, valores_recorta
                          umbral: float = 0.5) -> dict:
     if total_valores < 0 or valores_recortados < 0 or valores_recortados > total_valores:
         raise ValueError("Invalid clipping counts")
-    tasa = valores_recortados / total_valores if total_valores else 0.0
+    if total_valores == 0:
+        return {"convergencia": bool(convergencia), "total_valores": 0,
+                "valores_recortados": 0, "tasa_recorte": 0.0,
+                "convergencia_real": False, "resultado": "INDETERMINADO SIN VALORES"}
+    tasa = valores_recortados / total_valores
     real = bool(convergencia) and not (tasa > umbral)
     return {
         "convergencia": bool(convergencia),
@@ -357,6 +363,5 @@ class StarkCore:
             fixed_point = ejecutar_fijo(self.nodes[sid])
             self.nodes[sid].resultado_punto_fijo = fixed_point
             self.audit_log.append({"cycle": cycle, "action": "CONDENSE_CLOSED", "super_node": sid,
-                                   "relation": relation, "tipo_ciclo": _cycle_type(cycle, self.nodes).value
-                                   if all(n in self.nodes for n in cycle) else "structural",
+                                   "relation": relation, "tipo_ciclo": "ESTRUCTURAL",
                                    "fixed_point": fixed_point})
