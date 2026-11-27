@@ -34,6 +34,16 @@ class VectorClockTests(unittest.TestCase):
         nodes["b"].evento.vector_clock = {"a": 1}
         self.assertEqual(clasificar_relacion(["a", "b"], nodes), "EQUAL_CLOCKS_NOT_REL")
 
+    def test_three_event_cycle_checks_every_pair(self):
+        nodes = {
+            "a": DAXNode("a", event("a", vc={"a": 1}, intentional=True)),
+            "b": DAXNode("b", event("b", vc={"b": 1}, intentional=True)),
+            "c": DAXNode("c", event("c", vc={"c": 1}, intentional=True)),
+        }
+        self.assertEqual(clasificar_relacion(["a", "b", "c"], nodes), "REL_CANDIDATE")
+        nodes["c"].evento.vector_clock = {"a": 2}
+        self.assertEqual(clasificar_relacion(["a", "b", "c"], nodes), "CAUSAL_ORDERED_NOT_REL")
+
     def test_concurrent_sensors_are_not_automatically_conflict_or_rel(self):
         nodes = {"a": DAXNode("a", event("a", vc={"a": 1})),
                  "b": DAXNode("b", event("b", vc={"b": 1}))}
@@ -62,6 +72,15 @@ class CycleTests(unittest.TestCase):
         ring = sc.nodes[result[0]]
         self.assertEqual(ring.clasificacion_relacional, "REL_CANDIDATE")
         self.assertTrue(ring.cerrado)
+
+    def test_inf_cycle_condenses_without_claiming_rel(self):
+        sc = StarkCore()
+        sc.add(DAXNode("i1", event("i1", tag=DataTag.INF, vc={"a": 1}, intentional=True), deps={"i2"}))
+        sc.add(DAXNode("i2", event("i2", tag=DataTag.INF, vc={"b": 1}, intentional=True), deps={"i1"}))
+        result = sc.evaluar()
+        ring = sc.nodes[result[0]]
+        self.assertTrue(ring.cerrado)
+        self.assertEqual(ring.clasificacion_relacional, "NOT_OBS_REL")
 
     def test_water_cycle_unrolls_to_finite_window(self):
         sc = StarkCore()
