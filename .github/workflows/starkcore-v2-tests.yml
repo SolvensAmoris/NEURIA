@@ -1,0 +1,25 @@
+name: StarkCore v2 contract tests
+on:
+  push:
+    paths:
+      - "src/starkcore-security/**"
+      - "tests/starkcore-security/**"
+      - ".github/workflows/starkcore-v2-tests.yml"
+  pull_request:
+    paths:
+      - "src/starkcore-security/**"
+      - "tests/starkcore-security/**"
+      - ".github/workflows/starkcore-v2-tests.yml"
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run contract and adversarial tests
+        env:
+          PYTHONPATH: src/starkcore-security
+        run: python -m unittest discover -s tests/starkcore-security -p "test_*.py" -v
