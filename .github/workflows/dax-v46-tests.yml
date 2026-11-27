@@ -1,24 +1,26 @@
-name: DAX v4.6 tests
+name: Test DAX v4.6
 
 on:
   push:
-    branches: [main]
-    paths:
-      - "src/dax-v4.6/**"
-      - ".github/workflows/dax-v46-tests.yml"
+    branches: [ main ]
   pull_request:
-    paths:
-      - "src/dax-v4.6/**"
-      - ".github/workflows/dax-v46-tests.yml"
+    branches: [ main ]
 
 jobs:
-  unit-tests:
+  test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
         with:
-          python-version: "3.12"
-      - name: Run DAX v4.6 regression suite
-        working-directory: src/dax-v4.6
-        run: python -m unittest -v
+          python-version: '3.12'
+
+      - name: Install test runner
+        run: python -m pip install --upgrade pytest
+
+      - name: Run DAX v4.6 tests
+        run: |
+          python -m pytest src/dax-v4.6/test_dax_v46.py -v
+          python -m pytest src/dax-v4.6/test_criptocromo.py -v
