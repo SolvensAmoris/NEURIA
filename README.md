@@ -74,6 +74,10 @@ Y NEURÍA es ese principio hecho física: **el agua como puerta que no entiende 
 > Emantergia = archivo. NEURÍA = taller.  
 > Si hay una corrección de Emantergia, se hace aquí como nota de integración, no allá.
 
+## Interludio exploratorio independiente
+
+- [NEURÍA — Siete instrumentos, no siete pruebas (v0.1)](docs/interludios/NEURIA-INTERLUDIO-7-INSTRUMENTOS-v0.1.md): documento EXPLORATORIO / NO NORMATIVO. No modifica los textos históricos, no cierra NR-A/NR-B y no afirma un medio transdimensional.
+
 ## Estructura
 
 ```text
